@@ -1,0 +1,226 @@
+@startuml classes
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+hide empty members
+
+enum Role {
+  CLIENT
+  VENDEUR
+  ADMIN
+}
+enum StatutBoutique {
+  EN_ATTENTE
+  VALIDEE
+  SUSPENDUE
+}
+enum EtatOffre {
+  NEUF
+  OCCASION
+}
+enum TypeMouvement {
+  ENTREE
+  SORTIE
+  RESERVATION
+  LIBERATION
+  AJUSTEMENT
+}
+enum StatutCommande {
+  EN_ATTENTE
+  PAYEE
+  EXPIREE
+  ANNULEE
+  REMBOURSEE
+  LIVREE
+}
+enum StatutSousCommande {
+  EN_ATTENTE
+  PAYEE
+  EN_PREPARATION
+  EXPEDIEE
+  LIVREE
+  ANNULEE
+  --
+  +peutPasserA(s): boolean
+}
+enum StatutPaiement {
+  INITIE
+  REUSSI
+  ECHOUE
+  REMBOURSE
+}
+enum StatutSuivi {
+  PREPAREE
+  EXPEDIEE
+  EN_TRANSIT
+  LIVREE
+  ECHEC
+}
+
+class Utilisateur {
+  -id: Long
+  -nom: String
+  -email: String
+  -motDePasse: String
+  -sel: String
+  -telephone: String
+  -role: Role
+  -dateCreation: LocalDateTime
+}
+
+class Adresse {
+  -id: Long
+  -libelle: String
+  -rue: String
+  -ville: String
+  -pays: String
+  -parDefaut: boolean
+}
+
+class Boutique {
+  -id: Long
+  -nom: String
+  -description: String
+  -coordonneesReversement: String
+  -statut: StatutBoutique
+  -tauxCommission: BigDecimal
+  +estValidee(): boolean
+}
+
+class Categorie {
+  -id: Long
+  -nom: String
+  -tauxCommission: BigDecimal
+}
+
+class Produit {
+  -id: Long
+  -nom: String
+  -description: String
+  -marque: String
+  -dateCreation: LocalDateTime
+}
+
+class AttributProduit {
+  -nom: String
+  -valeur: String
+}
+
+class Offre {
+  -id: Long
+  -prix: BigDecimal
+  -stockPhysique: int
+  -stockReserve: int
+  -seuilAlerte: int
+  -etat: EtatOffre
+  -active: boolean
+  -version: int
+  +getStockDisponible(): int
+  +reserver(q: int)
+  +liberer(q: int)
+  +decrementer(q: int)
+  +sousSeuil(): boolean
+}
+
+class MouvementStock {
+  -type: TypeMouvement
+  -quantite: int
+  -date: LocalDateTime
+}
+
+class LignePanier {
+  -quantite: int
+  +getSousTotal(): BigDecimal
+}
+
+class Commande {
+  -id: Long
+  -statut: StatutCommande
+  -montantTotal: BigDecimal
+  -dateCreation: LocalDateTime
+  +calculerTotal(): BigDecimal
+  +estExpiree(maintenant): boolean
+  +peutEtreAnnulee(): boolean
+}
+
+class SousCommande {
+  -id: Long
+  -statut: StatutSousCommande
+  -montant: BigDecimal
+  +changerStatut(s: StatutSousCommande)
+  +calculerMontant(): BigDecimal
+}
+
+class LigneCommande {
+  -quantite: int
+  -prixUnitaire: BigDecimal
+  -tauxCommission: BigDecimal
+  -commission: BigDecimal
+  -montantNet: BigDecimal
+  +getSousTotal(): BigDecimal
+  +calculerCommission(taux: BigDecimal)
+}
+
+class Paiement {
+  -transactionId: String
+  -montant: BigDecimal
+  -statut: StatutPaiement
+  -date: LocalDateTime
+}
+
+class Expedition {
+  -transporteur: String
+  -numeroSuivi: String
+  -dateCreation: LocalDateTime
+}
+
+class EvenementSuivi {
+  -statut: StatutSuivi
+  -date: LocalDateTime
+  -commentaire: String
+}
+
+class Avis {
+  -note: int
+  -commentaire: String
+  -date: LocalDateTime
+}
+
+interface PasserellePaiement {
+  +payer(commande, montant): String
+  +verifierStatut(transactionId): StatutPaiement
+  +rembourser(transactionId): boolean
+}
+
+interface Transporteur {
+  +creerSuivi(expedition): String
+  +evenements(numeroSuivi): List<EvenementSuivi>
+}
+
+class PasserelleSimulee
+class TransporteurSimule
+
+PasserelleSimulee ..|> PasserellePaiement
+TransporteurSimule ..|> Transporteur
+
+Utilisateur "1" *-- "0..*" Adresse
+Utilisateur "1" -- "0..1" Boutique : possède >
+Categorie "0..1" o-- "0..*" Categorie : sous-catégories
+Categorie "1" -- "0..*" Produit
+Produit "1" *-- "0..*" AttributProduit
+Produit "1" -- "0..*" Offre : vendu via >
+Boutique "1" -- "0..*" Offre : publie >
+Offre "1" *-- "0..*" MouvementStock
+Utilisateur "1" *-- "0..*" LignePanier : panier
+LignePanier "0..*" --> "1" Offre
+Utilisateur "1" -- "0..*" Commande : passe >
+Commande "0..*" --> "1" Adresse : livrée à
+Commande "1" *-- "1..*" SousCommande
+SousCommande "0..*" --> "1" Boutique
+SousCommande "1" *-- "1..*" LigneCommande
+LigneCommande "0..*" --> "1" Offre
+Commande "1" -- "0..*" Paiement
+SousCommande "1" -- "0..1" Expedition
+Expedition "1" *-- "0..*" EvenementSuivi
+LigneCommande "1" -- "0..1" Avis
+Avis "0..*" --> "1" Utilisateur : auteur
+@enduml

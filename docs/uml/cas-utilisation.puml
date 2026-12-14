@@ -1,0 +1,58 @@
+@startuml cas-utilisation
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor Visiteur
+actor Client
+actor Vendeur
+actor Administrateur
+actor "Passerelle de paiement" as Passerelle <<système>>
+actor Transporteur <<système>>
+
+Client -|> Visiteur
+
+rectangle "Place de marché multi-vendeurs" {
+  usecase "Rechercher des produits\n(facettes)" as UC1
+  usecase "Consulter une fiche produit" as UC2
+  usecase "S'inscrire / Se connecter" as UC3
+  usecase "Gérer ses adresses" as UC4
+  usecase "Gérer son panier" as UC5
+  usecase "Passer une commande" as UC6
+  usecase "Payer la commande" as UC7
+  usecase "Annuler une commande" as UC8
+  usecase "Suivre ses colis" as UC9
+  usecase "Donner un avis" as UC10
+  usecase "Demander l'ouverture\nd'une boutique" as UC11
+  usecase "Gérer ses offres" as UC12
+  usecase "Gérer ses stocks" as UC13
+  usecase "Expédier une sous-commande" as UC14
+  usecase "Consulter son relevé" as UC15
+  usecase "Modérer les boutiques" as UC16
+  usecase "Gérer les catégories" as UC17
+  usecase "Gérer les taux de commission" as UC18
+}
+
+Visiteur --> UC1
+Visiteur --> UC2
+Visiteur --> UC3
+Client --> UC4
+Client --> UC5
+Client --> UC6
+Client --> UC8
+Client --> UC9
+Client --> UC10
+Client --> UC11
+UC6 ..> UC7 : <<include>>
+UC7 --> Passerelle
+UC8 ..> Passerelle : remboursement
+Vendeur --> UC12
+Vendeur --> UC13
+Vendeur --> UC14
+Vendeur --> UC15
+UC14 --> Transporteur
+UC9 --> Transporteur
+Administrateur --> UC16
+Administrateur --> UC17
+Administrateur --> UC18
+@enduml
