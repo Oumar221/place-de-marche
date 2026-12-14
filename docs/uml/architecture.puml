@@ -1,0 +1,39 @@
+@startuml architecture
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam defaultFontName SansSerif
+package "ui (Swing)" as ui {
+  [FenetrePrincipale] 
+  [Écrans + SwingWorker]
+  [Impression (Printable)]
+}
+package "service" as service {
+  [Règles de gestion RG-01..15]
+  [Transaction JDBC\n(commit / rollback / rejeu)]
+  [Session + rôles]
+  interface PasserellePaiement
+  interface Transporteur
+}
+package "dao" as dao {
+  [Interfaces *Dao]
+  [Implémentations *DaoJdbc\n(PreparedStatement)]
+}
+package "modele" as modele {
+  [POJO + énumérations\n+ exceptions métier]
+}
+package "util" as util {
+  [Config] 
+  [ConnexionPool]
+  [Cache]
+  [MotDePasse PBKDF2]
+}
+database "MySQL 8" as db
+ui --> service
+service --> dao
+dao --> db
+service ..> modele
+dao ..> modele
+ui ..> modele
+service ..> util
+dao ..> util
+@enduml

@@ -41,7 +41,13 @@ public class EcranCommandes extends Ecran {
         JButton avis = Theme.boutonSecondaire("Donner un avis");
         JButton facture = Theme.boutonSecondaire("Imprimer la facture");
         JButton annuler = Theme.boutonDanger("Annuler");
-        boutons = barreBoutons(payer, suivi, avis, facture, annuler);
+        boutons = new JPanel(new java.awt.GridLayout(2, 3, 6, 6));
+        boutons.setOpaque(false);
+        boutons.add(payer);
+        boutons.add(suivi);
+        boutons.add(avis);
+        boutons.add(facture);
+        boutons.add(annuler);
         payer.addActionListener(e -> payer());
         suivi.addActionListener(e -> suivi());
         avis.addActionListener(e -> donnerAvis());
@@ -54,6 +60,7 @@ public class EcranCommandes extends Ecran {
 
         JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, tableau.defilement(), droite);
         split.setResizeWeight(0.45);
+        split.setDividerLocation(430);
         add(split, BorderLayout.CENTER);
 
         tableau.table().getSelectionModel().addListSelectionListener(e -> {
@@ -70,6 +77,9 @@ public class EcranCommandes extends Ecran {
             tableau.remplir(liste);
             detail.setText("");
             courante = null;
+            if (!liste.isEmpty()) {
+                tableau.table().setRowSelectionInterval(0, 0);
+            }
         });
     }
 

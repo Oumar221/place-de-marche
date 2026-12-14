@@ -1,0 +1,145 @@
+@startuml relationnel
+skinparam shadowing false
+hide circle
+skinparam linetype ortho
+entity utilisateur {
+  *id : BIGINT <<PK>>
+  --
+  nom
+  email <<UNIQUE>>
+  mot_de_passe
+  sel
+  telephone
+  role : ENUM
+}
+entity adresse {
+  *id <<PK>>
+  --
+  utilisateur_id <<FK>>
+  libelle, rue, ville, pays
+  par_defaut
+}
+entity boutique {
+  *id <<PK>>
+  --
+  vendeur_id <<FK, UNIQUE>>
+  nom <<UNIQUE>>
+  coordonnees_reversement
+  statut : ENUM
+  taux_commission DECIMAL(5,4)
+}
+entity categorie {
+  *id <<PK>>
+  --
+  nom
+  parent_id <<FK auto>>
+  taux_commission
+}
+entity produit {
+  *id <<PK>>
+  --
+  nom, description
+  marque
+  categorie_id <<FK>>
+  FULLTEXT(nom, description)
+}
+entity attribut_produit {
+  *id <<PK>>
+  --
+  produit_id <<FK>>
+  nom, valeur
+}
+entity offre {
+  *id <<PK>>
+  --
+  produit_id <<FK>>
+  boutique_id <<FK>>
+  prix DECIMAL(12,2)
+  stock_physique, stock_reserve
+  seuil_alerte, etat, active
+  version, note_moyenne
+  UNIQUE(boutique, produit, etat)
+}
+entity mouvement_stock {
+  *id <<PK>>
+  --
+  offre_id <<FK>>
+  type : ENUM, quantite
+}
+entity panier_ligne {
+  *id <<PK>>
+  --
+  client_id <<FK>>
+  offre_id <<FK>>
+  quantite
+}
+entity commande {
+  *id <<PK>>
+  --
+  client_id <<FK>>
+  adresse_id <<FK>>
+  statut, montant_total
+}
+entity sous_commande {
+  *id <<PK>>
+  --
+  commande_id <<FK>>
+  boutique_id <<FK>>
+  statut, montant
+}
+entity ligne_commande {
+  *id <<PK>>
+  --
+  sous_commande_id <<FK>>
+  offre_id <<FK>>
+  quantite, prix_unitaire
+  taux_commission, commission
+  montant_net
+}
+entity paiement {
+  *id <<PK>>
+  --
+  commande_id <<FK>>
+  transaction_id <<UNIQUE>>
+  montant, statut
+}
+entity expedition {
+  *id <<PK>>
+  --
+  sous_commande_id <<FK, UNIQUE>>
+  transporteur
+  numero_suivi <<UNIQUE>>
+}
+entity evenement_suivi {
+  *id <<PK>>
+  --
+  expedition_id <<FK>>
+  statut, date
+}
+entity avis {
+  *id <<PK>>
+  --
+  ligne_commande_id <<FK, UNIQUE>>
+  client_id, offre_id <<FK>>
+  note 1..5
+}
+utilisateur ||--o{ adresse
+utilisateur ||--o| boutique
+categorie |o--o{ categorie
+categorie ||--o{ produit
+produit ||--o{ attribut_produit
+produit ||--o{ offre
+boutique ||--o{ offre
+offre ||--o{ mouvement_stock
+utilisateur ||--o{ panier_ligne
+offre ||--o{ panier_ligne
+utilisateur ||--o{ commande
+commande ||--|{ sous_commande
+boutique ||--o{ sous_commande
+sous_commande ||--|{ ligne_commande
+offre ||--o{ ligne_commande
+commande ||--o{ paiement
+sous_commande ||--o| expedition
+expedition ||--o{ evenement_suivi
+ligne_commande ||--o| avis
+@enduml

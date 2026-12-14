@@ -61,6 +61,7 @@ public class EcranSousCommandes extends Ecran {
         droite.add(boutons, BorderLayout.SOUTH);
         JSplitPane split = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, tableau.defilement(), droite);
         split.setResizeWeight(0.5);
+        split.setDividerLocation(430);
         add(split, BorderLayout.CENTER);
 
         tableau.table().getSelectionModel().addListSelectionListener(e -> {
@@ -76,6 +77,9 @@ public class EcranSousCommandes extends Ecran {
         Tache.lancer(this, commandeService::sousCommandesVendeur, liste -> {
             tableau.remplir(liste);
             detail.setText("");
+            if (!liste.isEmpty()) {
+                tableau.table().setRowSelectionInterval(0, 0);
+            }
         });
     }
 

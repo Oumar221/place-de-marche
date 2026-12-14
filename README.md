@@ -95,6 +95,16 @@ sql/       scripts de création et de peuplement
 docs/      diagrammes UML et rapports
 ```
 
+## Documents
+
+- Rapport : `docs/rapport/Rapport_Place_de_marche.pdf` (version modifiable : `.docx`, source : `rapport.md`)
+- Support de soutenance : `docs/presentation/Presentation_Place_de_marche.pdf`
+- Diagrammes : `docs/uml/` — captures d'écran : `docs/captures/` — performance : `docs/performance/`
+
+## Répartition du travail
+
+Projet réalisé seul (pas de binôme disponible) : conception, base de données, code, tests, mesures et rapport.
+
 ## Jalons
 
 | Jalon | Contenu | Tag |
