@@ -87,6 +87,8 @@ CREATE TABLE offre (
     FOREIGN KEY (boutique_id) REFERENCES boutique(id),
     UNIQUE KEY uk_offre (boutique_id, produit_id, etat),
     INDEX idx_offre_produit (produit_id, active, prix),
+    INDEX idx_offre_actif_prix (active, prix),
+    INDEX idx_offre_note (active, note_moyenne),
     CHECK (stock_physique >= 0),
     CHECK (stock_reserve >= 0),
     CHECK (stock_reserve <= stock_physique)

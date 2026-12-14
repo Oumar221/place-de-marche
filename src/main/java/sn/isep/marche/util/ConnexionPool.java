@@ -40,7 +40,7 @@ public class ConnexionPool {
 
     public Connection prendre() {
         try {
-            Connection c = disponibles.poll(10, TimeUnit.SECONDS);
+            Connection c = disponibles.poll(30, TimeUnit.SECONDS);
             if (c == null) {
                 throw new IllegalStateException("Aucune connexion disponible dans le pool");
             }

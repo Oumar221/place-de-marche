@@ -56,6 +56,7 @@ public class AvisService {
             a.setCommentaire(commentaire == null || commentaire.isBlank() ? null : commentaire.trim());
             avisDao.ajouter(c, a);
             avisDao.recalculerNote(c, ligne.getOffreId());
+            Caches.FACETTES.vider();
             return a;
         });
     }

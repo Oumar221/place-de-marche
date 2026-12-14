@@ -66,6 +66,14 @@ public class PanierService {
         });
     }
 
+    public void vider() {
+        Utilisateur u = Session.exiger(Role.CLIENT);
+        Transaction.executer(c -> {
+            panierDao.vider(c, u.getId());
+            return null;
+        });
+    }
+
     public List<LignePanier> contenu() {
         Utilisateur u = Session.exiger(Role.CLIENT);
         return Transaction.lire(c -> panierDao.lister(c, u.getId()));

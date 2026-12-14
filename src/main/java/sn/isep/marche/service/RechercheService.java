@@ -23,6 +23,19 @@ public class RechercheService {
             throw new DonneeInvalideException("prix", "Le prix minimum dépasse le prix maximum");
         }
         long debut = System.nanoTime();
+        PageRecherche resultat = Caches.FACETTES.obtenir(cle(critere, avecFacettes), () -> charger(critere, avecFacettes));
+        PageRecherche copie = new PageRecherche();
+        copie.setResultats(resultat.getResultats());
+        copie.setFacettes(resultat.getFacettes());
+        copie.setTotal(resultat.getTotal());
+        copie.setPage(resultat.getPage());
+        copie.setTaille(resultat.getTaille());
+        copie.setDureeMs((System.nanoTime() - debut) / 1_000_000);
+        return copie;
+    }
+
+    private PageRecherche charger(CritereRecherche critere, boolean avecFacettes) {
+        long debut = System.nanoTime();
         List<Long> categories = categories(critere.getCategorieId());
         PageRecherche page = Transaction.lire(c -> {
             PageRecherche p = new PageRecherche();
@@ -37,6 +50,21 @@ public class RechercheService {
         page.setTaille(Math.min(50, Math.max(1, critere.getTaille())));
         page.setDureeMs((System.nanoTime() - debut) / 1_000_000);
         return page;
+    }
+
+    static String cle(CritereRecherche c, boolean avecFacettes) {
+        return String.join("|", String.valueOf(c.getTexte() == null ? "" : c.getTexte().trim().toLowerCase()),
+                String.valueOf(c.getCategorieId()), String.valueOf(c.getPrixMin()), String.valueOf(c.getPrixMax()),
+                new java.util.TreeSet<>(c.getBoutiques()).toString(), new java.util.TreeSet<>(c.getMarques()).toString(),
+                triees(c.getAttributs()), String.valueOf(c.isDisponibleSeulement()),
+                String.valueOf(c.getNoteMin()), String.valueOf(c.getTri()), String.valueOf(c.getPage()),
+                String.valueOf(c.getTaille()), String.valueOf(c.getApresId()), String.valueOf(avecFacettes));
+    }
+
+    private static String triees(java.util.Map<String, java.util.Set<String>> attributs) {
+        java.util.TreeMap<String, java.util.TreeSet<String>> t = new java.util.TreeMap<>();
+        attributs.forEach((k, v) -> t.put(k, new java.util.TreeSet<>(v)));
+        return t.toString();
     }
 
     List<Long> categories(Long categorieId) {

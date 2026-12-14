@@ -20,6 +20,7 @@ public class RechercheDaoJdbc implements RechercheDao {
 
     private static final String FROM = " FROM offre o JOIN produit p ON p.id = o.produit_id "
             + "JOIN boutique b ON b.id = o.boutique_id JOIN categorie c ON c.id = p.categorie_id ";
+    private static final String FROM_COMPTAGE = " FROM offre o JOIN produit p ON p.id = o.produit_id ";
 
     private static final String[][] TRANCHES_PRIX = {
             {"0-5000", "Moins de 5 000 FCFA", "o.prix < 5000"},
@@ -94,7 +95,7 @@ public class RechercheDaoJdbc implements RechercheDao {
     @Override
     public int compter(Connection c, CritereRecherche critere, List<Long> categories) throws SQLException {
         Requete r = conditions(critere, categories, null);
-        try (PreparedStatement ps = preparer(c, "SELECT COUNT(*)" + FROM + r.sql, r.parametres);
+        try (PreparedStatement ps = preparer(c, "SELECT COUNT(*)" + FROM_COMPTAGE + r.sql, r.parametres);
              ResultSet rs = ps.executeQuery()) {
             rs.next();
             return rs.getInt(1);
@@ -104,9 +105,9 @@ public class RechercheDaoJdbc implements RechercheDao {
     @Override
     public List<Facette> facettes(Connection c, CritereRecherche critere, List<Long> categories) throws SQLException {
         List<Facette> liste = new ArrayList<>();
-        liste.add(groupe(c, critere, categories, "categorie", "Catégorie", "c.id", "c.nom"));
-        liste.add(groupe(c, critere, categories, "boutique", "Vendeur", "b.id", "b.nom"));
-        liste.add(groupe(c, critere, categories, "marque", "Marque", "p.marque", "p.marque"));
+        liste.add(groupe(c, critere, categories, "categorie", "Catégorie", "c.id", "c.nom", "JOIN categorie c ON c.id = p.categorie_id"));
+        liste.add(groupe(c, critere, categories, "boutique", "Vendeur", "b.id", "b.nom", "JOIN boutique b ON b.id = o.boutique_id"));
+        liste.add(groupe(c, critere, categories, "marque", "Marque", "p.marque", "p.marque", ""));
         liste.addAll(attributs(c, critere, categories));
         liste.add(tranches(c, critere, categories));
         liste.add(disponibilite(c, critere, categories));
@@ -115,9 +116,9 @@ public class RechercheDaoJdbc implements RechercheDao {
     }
 
     private Facette groupe(Connection c, CritereRecherche critere, List<Long> categories, String code, String nom,
-                           String cle, String libelle) throws SQLException {
+                           String cle, String libelle, String jointure) throws SQLException {
         Requete r = conditions(critere, categories, code);
-        String sql = "SELECT " + cle + ", " + libelle + ", COUNT(*)" + FROM + r.sql + " AND " + cle + " IS NOT NULL"
+        String sql = "SELECT " + cle + ", " + libelle + ", COUNT(*)" + FROM_COMPTAGE + jointure + r.sql + " AND " + cle + " IS NOT NULL"
                 + " GROUP BY " + cle + ", " + libelle + " ORDER BY COUNT(*) DESC, " + libelle + " LIMIT 30";
         Facette f = new Facette(code, nom);
         try (PreparedStatement ps = preparer(c, sql, r.parametres);
@@ -147,8 +148,8 @@ public class RechercheDaoJdbc implements RechercheDao {
     }
 
     private List<Facette> lireAttributs(Connection c, Requete r) throws SQLException {
-        String sql = "SELECT a.nom, a.valeur, COUNT(DISTINCT o.id)" + FROM + "JOIN attribut_produit a ON a.produit_id = p.id"
-                + r.sql + " GROUP BY a.nom, a.valeur ORDER BY a.nom, COUNT(DISTINCT o.id) DESC";
+        String sql = "SELECT a.nom, a.valeur, COUNT(*)" + FROM_COMPTAGE + "JOIN attribut_produit a ON a.produit_id = p.id"
+                + r.sql + " GROUP BY a.nom, a.valeur ORDER BY a.nom, COUNT(*) DESC";
         List<Facette> liste = new ArrayList<>();
         Facette courante = null;
         try (PreparedStatement ps = preparer(c, sql, r.parametres);
@@ -173,7 +174,7 @@ public class RechercheDaoJdbc implements RechercheDao {
         for (int i = 0; i < TRANCHES_PRIX.length; i++) {
             sql.append(i == 0 ? "" : ", ").append("COALESCE(SUM(CASE WHEN ").append(TRANCHES_PRIX[i][2]).append(" THEN 1 ELSE 0 END), 0)");
         }
-        sql.append(FROM).append(r.sql);
+        sql.append(FROM_COMPTAGE).append(r.sql);
         Facette f = new Facette("prix", "Prix");
         try (PreparedStatement ps = preparer(c, sql.toString(), r.parametres);
              ResultSet rs = ps.executeQuery()) {
@@ -187,7 +188,7 @@ public class RechercheDaoJdbc implements RechercheDao {
 
     private Facette disponibilite(Connection c, CritereRecherche critere, List<Long> categories) throws SQLException {
         Requete r = conditions(critere, categories, "disponible");
-        String sql = "SELECT COALESCE(SUM(CASE WHEN o.stock_physique - o.stock_reserve > 0 THEN 1 ELSE 0 END), 0)" + FROM + r.sql;
+        String sql = "SELECT COALESCE(SUM(CASE WHEN o.stock_physique - o.stock_reserve > 0 THEN 1 ELSE 0 END), 0)" + FROM_COMPTAGE + r.sql;
         Facette f = new Facette("disponible", "Disponibilité");
         try (PreparedStatement ps = preparer(c, sql, r.parametres);
              ResultSet rs = ps.executeQuery()) {
@@ -203,7 +204,7 @@ public class RechercheDaoJdbc implements RechercheDao {
         for (int n = 4; n >= 1; n--) {
             sql.append(n == 4 ? "" : ", ").append("COALESCE(SUM(CASE WHEN o.note_moyenne >= ").append(n).append(" THEN 1 ELSE 0 END), 0)");
         }
-        sql.append(FROM).append(r.sql);
+        sql.append(FROM_COMPTAGE).append(r.sql);
         Facette f = new Facette("note", "Note moyenne");
         try (PreparedStatement ps = preparer(c, sql.toString(), r.parametres);
              ResultSet rs = ps.executeQuery()) {

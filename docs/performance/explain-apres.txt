@@ -1,0 +1,19 @@
+id	select_type	table	partitions	type	possible_keys	key	key_len	ref	rows	filtered	Extra
+1	SIMPLE	p	NULL	ref	PRIMARY,idx_produit_marque	idx_produit_marque	403	const	722	100.00	Using index; Using temporary
+1	SIMPLE	a	NULL	ref	produit_id,idx_attribut	produit_id	8	place_de_marche.p.id	1	100.00	NULL
+1	SIMPLE	o	NULL	ref	idx_offre_produit,idx_offre_actif_prix,idx_offre_note	idx_offre_produit	9	place_de_marche.p.id,const	2	100.00	Using index
+id	select_type	table	partitions	type	possible_keys	key	key_len	ref	rows	filtered	Extra
+1	SIMPLE	ap	NULL	ref	produit_id,idx_attribut	idx_attribut	604	const,const	1969	100.00	Using index; LooseScan
+1	SIMPLE	p	NULL	eq_ref	PRIMARY	PRIMARY	8	place_de_marche.ap.produit_id	1	100.00	Using index
+1	SIMPLE	o	NULL	ref	idx_offre_produit,idx_offre_actif_prix,idx_offre_note	idx_offre_produit	9	place_de_marche.ap.produit_id,const	2	100.00	Using index
+id	select_type	table	partitions	type	possible_keys	key	key_len	ref	rows	filtered	Extra
+1	SIMPLE	o	NULL	ref	idx_offre_produit,idx_offre_actif_prix,idx_offre_note	idx_offre_actif_prix	1	const	24960	100.00	Using temporary
+1	SIMPLE	p	NULL	eq_ref	PRIMARY,idx_produit_marque	PRIMARY	8	place_de_marche.o.produit_id	1	50.00	Using where
+id	select_type	table	partitions	type	possible_keys	key	key_len	ref	rows	filtered	Extra
+1	SIMPLE	o	NULL	range	idx_offre_produit,idx_offre_actif_prix,idx_offre_note	idx_offre_actif_prix	7	NULL	11744	100.00	Using index condition
+1	SIMPLE	p	NULL	eq_ref	PRIMARY	PRIMARY	8	place_de_marche.o.produit_id	1	100.00	Using index
+id	select_type	table	partitions	type	possible_keys	key	key_len	ref	rows	filtered	Extra
+1	SIMPLE	p	NULL	fulltext	PRIMARY,ft_produit	ft_produit	0	const	1	100.00	Using where; Ft_hints: no_ranking
+1	SIMPLE	o	NULL	ref	idx_offre_produit,idx_offre_actif_prix,idx_offre_note	idx_offre_produit	9	place_de_marche.p.id,const	2	100.00	Using index
+id	select_type	table	partitions	type	possible_keys	key	key_len	ref	rows	filtered	Extra
+1	SIMPLE	o	NULL	ref	idx_offre_produit,idx_offre_actif_prix,idx_offre_note	idx_offre_produit	9	const,const	3	100.00	NULL

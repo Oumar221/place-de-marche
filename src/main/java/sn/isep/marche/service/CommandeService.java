@@ -82,6 +82,7 @@ public class CommandeService {
                 }
                 o.reserver(lp.getQuantite());
                 offreDao.modifierStock(c, o);
+                Caches.FICHES.invalider(o.getProduitId());
                 mouvementDao.ajouter(c, new MouvementStock(o.getId(), TypeMouvement.RESERVATION, lp.getQuantite(), "Réservation commande"));
                 StockService.verifierSeuil(o);
 
@@ -148,9 +149,7 @@ public class CommandeService {
                 return new ArrayList<>();
             }
             List<SousCommande> liste = sousCommandeDao.listerParBoutique(c, b.getId());
-            for (SousCommande sc : liste) {
-                sc.setLignes(ligneDao.listerParSousCommande(c, sc.getId()));
-            }
+            rattacherLignes(c, liste);
             return liste;
         });
     }
@@ -260,6 +259,7 @@ public class CommandeService {
         lignes.sort(Comparator.comparing(LigneCommande::getOffreId));
         for (LigneCommande l : lignes) {
             Offre o = offreDao.trouverPourModification(c, l.getOffreId());
+            Caches.FICHES.invalider(o.getProduitId());
             if (dejaPayee) {
                 o.setStockPhysique(o.getStockPhysique() + l.getQuantite());
                 offreDao.modifierStock(c, o);
@@ -278,11 +278,22 @@ public class CommandeService {
             throw new ElementIntrouvableException("Commande introuvable");
         }
         List<SousCommande> liste = sousCommandeDao.listerParCommande(c, commandeId);
-        for (SousCommande sc : liste) {
-            sc.setLignes(ligneDao.listerParSousCommande(c, sc.getId()));
-        }
+        rattacherLignes(c, liste);
         cmd.setSousCommandes(liste);
         return cmd;
+    }
+
+    private void rattacherLignes(Connection c, List<SousCommande> liste) throws SQLException {
+        List<Long> ids = new ArrayList<>();
+        Map<Long, SousCommande> parId = new LinkedHashMap<>();
+        for (SousCommande sc : liste) {
+            ids.add(sc.getId());
+            parId.put(sc.getId(), sc);
+            sc.getLignes().clear();
+        }
+        for (LigneCommande l : ligneDao.listerParSousCommandes(c, ids)) {
+            parId.get(l.getSousCommandeId()).getLignes().add(l);
+        }
     }
 
     public Adresse adresse(long adresseId) {

@@ -51,6 +51,7 @@ public abstract class TestBase {
         BaseDeDonnees.fermer();
         recreerSchema();
         Session.fermer();
+        Caches.toutVider();
         passerelle = new PasserelleSimulee();
         transporteur = new TransporteurSimule("Transporteur test");
         Passerelles.utiliser(passerelle, transporteur);

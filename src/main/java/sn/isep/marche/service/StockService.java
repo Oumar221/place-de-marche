@@ -53,6 +53,7 @@ public class StockService {
             offreDao.modifierStock(c, o);
             mouvementDao.ajouter(c, new MouvementStock(o.getId(), type, type == TypeMouvement.AJUSTEMENT ? ecart : quantite, commentaire));
             verifierSeuil(o);
+            Caches.offreModifiee(o.getProduitId());
             return o;
         });
     }

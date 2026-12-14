@@ -11,5 +11,7 @@ public interface LigneCommandeDao {
 
     LigneCommande trouverParId(Connection c, long id) throws SQLException;
 
+    List<LigneCommande> listerParSousCommandes(Connection c, List<Long> sousCommandeIds) throws SQLException;
+
     List<LigneCommande> listerParSousCommande(Connection c, long sousCommandeId) throws SQLException;
 }

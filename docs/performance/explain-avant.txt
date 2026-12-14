@@ -1,0 +1,20 @@
+id	select_type	table	partitions	type	possible_keys	key	key_len	ref	rows	filtered	Extra
+1	SIMPLE	p	NULL	ALL	PRIMARY	NULL	NULL	NULL	19934	10.00	Using where; Using temporary
+1	SIMPLE	o	NULL	ref	fk_offre_produit	fk_offre_produit	8	place_de_marche.p.id	2	10.00	Using where
+1	SIMPLE	a	NULL	ref	fk_attribut_produit	fk_attribut_produit	8	place_de_marche.p.id	1	100.00	NULL
+id	select_type	table	partitions	type	possible_keys	key	key_len	ref	rows	filtered	Extra
+1	SIMPLE	<subquery2>	NULL	ALL	NULL	NULL	NULL	NULL	NULL	100.00	NULL
+1	SIMPLE	p	NULL	eq_ref	PRIMARY	PRIMARY	8	<subquery2>.produit_id	1	100.00	Using index
+1	SIMPLE	o	NULL	ref	fk_offre_produit	fk_offre_produit	8	<subquery2>.produit_id	2	10.00	Using where
+2	MATERIALIZED	ap	NULL	ALL	fk_attribut_produit	NULL	NULL	NULL	40093	1.00	Using where
+id	select_type	table	partitions	type	possible_keys	key	key_len	ref	rows	filtered	Extra
+1	SIMPLE	o	NULL	ALL	fk_offre_produit	NULL	NULL	NULL	49920	10.00	Using where; Using temporary
+1	SIMPLE	p	NULL	eq_ref	PRIMARY	PRIMARY	8	place_de_marche.o.produit_id	1	90.00	Using where
+id	select_type	table	partitions	type	possible_keys	key	key_len	ref	rows	filtered	Extra
+1	SIMPLE	o	NULL	ALL	fk_offre_produit	NULL	NULL	NULL	49920	3.33	Using where; Using filesort
+1	SIMPLE	p	NULL	eq_ref	PRIMARY	PRIMARY	8	place_de_marche.o.produit_id	1	100.00	Using index
+id	select_type	table	partitions	type	possible_keys	key	key_len	ref	rows	filtered	Extra
+1	SIMPLE	p	NULL	fulltext	PRIMARY,ft_produit	ft_produit	0	const	1	100.00	Using where; Ft_hints: no_ranking
+1	SIMPLE	o	NULL	ref	fk_offre_produit	fk_offre_produit	8	place_de_marche.p.id	2	10.00	Using where
+id	select_type	table	partitions	type	possible_keys	key	key_len	ref	rows	filtered	Extra
+1	SIMPLE	o	NULL	ref	fk_offre_produit	fk_offre_produit	8	const	3	10.00	Using where; Using filesort

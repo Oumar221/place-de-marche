@@ -58,6 +58,26 @@ public class LigneCommandeDaoJdbc implements LigneCommandeDao {
         return liste;
     }
 
+    @Override
+    public List<LigneCommande> listerParSousCommandes(Connection c, List<Long> sousCommandeIds) throws SQLException {
+        List<LigneCommande> liste = new ArrayList<>();
+        if (sousCommandeIds.isEmpty()) {
+            return liste;
+        }
+        String jokers = String.join(", ", java.util.Collections.nCopies(sousCommandeIds.size(), "?"));
+        try (PreparedStatement ps = c.prepareStatement(SELECT + "WHERE lc.sous_commande_id IN (" + jokers + ") ORDER BY lc.sous_commande_id, lc.id")) {
+            for (int i = 0; i < sousCommandeIds.size(); i++) {
+                ps.setLong(i + 1, sousCommandeIds.get(i));
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    liste.add(lire(rs));
+                }
+            }
+        }
+        return liste;
+    }
+
     private LigneCommande lire(ResultSet rs) throws SQLException {
         LigneCommande l = new LigneCommande();
         l.setId(rs.getLong("id"));

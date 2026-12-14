@@ -71,6 +71,16 @@ Mot de passe pour tous les comptes : `passer123`
 6. `client@marche.sn` : Suivi des colis → Donner un avis.
 7. `moussa@marche.sn` : Relevé et commissions → Imprimer le relevé.
 
+## Performance
+
+```bash
+mvn -q exec:java -Dexec.mainClass=sn.isep.marche.perf.Peuplement
+mvn -q exec:java -Dexec.mainClass=sn.isep.marche.perf.InjecteurCharge -Dexec.args="--libelle apres --micro"
+```
+
+Options de l'injecteur : `--threads 100`, `--duree 300`, `--sans-cache`, `--sans-pool`, `--micro`.
+Résultats et analyse : `docs/performance/`.
+
 ## Structure
 
 ```
@@ -80,6 +90,7 @@ src/main/java/sn/isep/marche
   service  règles de gestion et transactions
   ui       écrans Swing et impression
   util     configuration, pool de connexions, cache, hachage
+  perf     peuplement de la base et injecteur de charge
 sql/       scripts de création et de peuplement
 docs/      diagrammes UML et rapports
 ```

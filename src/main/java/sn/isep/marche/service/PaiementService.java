@@ -106,6 +106,7 @@ public class PaiementService {
                 Offre o = offreDao.trouverPourModification(c, l.getOffreId());
                 o.decrementer(l.getQuantite());
                 offreDao.modifierStock(c, o);
+                Caches.FICHES.invalider(o.getProduitId());
                 mouvementDao.ajouter(c, new MouvementStock(o.getId(), TypeMouvement.SORTIE, l.getQuantite(), "Vente commande n°" + cmd.getId()));
                 StockService.verifierSeuil(o);
             }

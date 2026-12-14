@@ -76,6 +76,7 @@ public class BoutiqueService {
             Boutique b = charger(c, boutiqueId);
             boutiqueDao.changerStatut(c, boutiqueId, StatutBoutique.SUSPENDUE);
             offreDao.desactiverParBoutique(c, boutiqueId);
+            Caches.toutVider();
             Journal.notification("Boutique suspendue : " + b.getNom());
             return null;
         });

@@ -55,6 +55,7 @@ public class CatalogueService {
             cat.setParentId(parentId);
             cat.setTauxCommission(taux);
             categorieDao.ajouter(c, cat);
+            Caches.categoriesModifiees();
             return cat;
         });
     }
@@ -64,6 +65,7 @@ public class CatalogueService {
         CommissionService.verifierTaux(taux);
         Transaction.executer(c -> {
             categorieDao.modifierTaux(c, categorieId, taux);
+            Caches.categoriesModifiees();
             return null;
         });
     }
@@ -73,6 +75,10 @@ public class CatalogueService {
     }
 
     public List<Categorie> arbreCategories() {
+        return Caches.CATEGORIES.obtenir("arbre", this::construireArbre);
+    }
+
+    private List<Categorie> construireArbre() {
         List<Categorie> toutes = listerCategories();
         Map<Long, Categorie> parId = new HashMap<>();
         for (Categorie cat : toutes) {
@@ -132,6 +138,10 @@ public class CatalogueService {
     }
 
     public Produit ficheProduit(long produitId) {
+        return Caches.FICHES.obtenir(produitId, () -> chargerFiche(produitId));
+    }
+
+    private Produit chargerFiche(long produitId) {
         return Transaction.lire(c -> {
             Produit p = produitDao.trouverParId(c, produitId);
             if (p == null) {
@@ -174,6 +184,7 @@ public class CatalogueService {
             if (stock > 0) {
                 mouvementDao.ajouter(c, new MouvementStock(o.getId(), TypeMouvement.ENTREE, stock, "Stock initial"));
             }
+            Caches.offreModifiee(produitId);
             return offreDao.trouverParId(c, o.getId());
         });
     }
@@ -194,6 +205,7 @@ public class CatalogueService {
                 boutiqueValidee(c, u);
             }
             offreDao.changerActivation(c, o.getId(), active);
+            Caches.offreModifiee(o.getProduitId());
             return null;
         });
     }
@@ -204,8 +216,9 @@ public class CatalogueService {
             throw new DonneeInvalideException("prix", "Le prix doit être supérieur à 0");
         }
         Transaction.executer(c -> {
-            offreDuVendeur(c, u, offreId);
+            Offre o = offreDuVendeur(c, u, offreId);
             offreDao.modifierPrix(c, offreId, prix);
+            Caches.offreModifiee(o.getProduitId());
             return null;
         });
     }
