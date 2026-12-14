@@ -12,9 +12,11 @@ import javax.swing.JSpinner;
 import javax.swing.JTextArea;
 import javax.swing.SpinnerNumberModel;
 import sn.isep.marche.modele.AttributProduit;
+import sn.isep.marche.modele.Avis;
 import sn.isep.marche.modele.Offre;
 import sn.isep.marche.modele.Produit;
 import sn.isep.marche.modele.Role;
+import sn.isep.marche.service.AvisService;
 import sn.isep.marche.service.CatalogueService;
 import sn.isep.marche.service.PanierService;
 import sn.isep.marche.service.Session;
@@ -23,6 +25,7 @@ public class DialogueFicheProduit extends JDialog {
 
     private final CatalogueService catalogueService = new CatalogueService();
     private final PanierService panierService = new PanierService();
+    private final AvisService avisService = new AvisService();
     private final FenetrePrincipale fenetre;
     private final Tableau<Offre> offres = new Tableau<>(
             new String[]{"Vendeur", "État", "Prix", "Disponible", "Note"},
@@ -31,6 +34,7 @@ public class DialogueFicheProduit extends JDialog {
     private final JLabel titre = Theme.titre("");
     private final JTextArea description = new JTextArea(5, 40);
     private final long produitId;
+    private java.util.Map<Long, java.util.List<Avis>> avisParOffre = new java.util.HashMap<>();
 
     public DialogueFicheProduit(FenetrePrincipale fenetre, long produitId) {
         super(fenetre, "Fiche produit", true);
@@ -69,7 +73,15 @@ public class DialogueFicheProduit extends JDialog {
     }
 
     private void charger() {
-        Tache.lancer(this, () -> catalogueService.ficheProduit(produitId), this::afficher);
+        Tache.lancer(this, () -> {
+            Produit p = catalogueService.ficheProduit(produitId);
+            java.util.Map<Long, java.util.List<Avis>> avis = new java.util.HashMap<>();
+            for (Offre o : p.getOffres()) {
+                avis.put(o.getId(), avisService.avisOffre(o.getId()));
+            }
+            avisParOffre = avis;
+            return p;
+        }, this::afficher);
     }
 
     private void afficher(Produit p) {
@@ -81,7 +93,13 @@ public class DialogueFicheProduit extends JDialog {
             sb.append(a.getNom()).append(" : ").append(a.getValeur()).append('\n');
         }
         if (p.getDescription() != null) {
-            sb.append('\n').append(p.getDescription());
+            sb.append('\n').append(p.getDescription()).append('\n');
+        }
+        for (Offre o : p.getOffres()) {
+            for (Avis a : avisParOffre.getOrDefault(o.getId(), java.util.List.of())) {
+                sb.append("\n★ ").append(a.getNote()).append("/5 — ").append(a.getClientNom()).append(" (").append(o.getBoutiqueNom())
+                        .append(") : ").append(a.getCommentaire() == null ? "" : a.getCommentaire());
+            }
         }
         description.setText(sb.toString());
         description.setCaretPosition(0);

@@ -13,6 +13,8 @@ public interface CommandeDao {
 
     Commande trouverParId(Connection c, long id) throws SQLException;
 
+    Commande verrouiller(Connection c, long id) throws SQLException;
+
     List<Commande> listerParClient(Connection c, long clientId) throws SQLException;
 
     List<Long> listerEnAttenteAvant(Connection c, LocalDateTime limite) throws SQLException;

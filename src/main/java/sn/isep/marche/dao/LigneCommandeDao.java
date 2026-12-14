@@ -9,5 +9,7 @@ public interface LigneCommandeDao {
 
     long ajouter(Connection c, LigneCommande l) throws SQLException;
 
+    LigneCommande trouverParId(Connection c, long id) throws SQLException;
+
     List<LigneCommande> listerParSousCommande(Connection c, long sousCommandeId) throws SQLException;
 }

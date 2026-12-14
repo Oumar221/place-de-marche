@@ -13,6 +13,7 @@ import org.junit.jupiter.api.BeforeEach;
 import sn.isep.marche.modele.Adresse;
 import sn.isep.marche.modele.Boutique;
 import sn.isep.marche.modele.Categorie;
+import sn.isep.marche.modele.Commande;
 import sn.isep.marche.modele.EtatOffre;
 import sn.isep.marche.modele.Offre;
 import sn.isep.marche.modele.Produit;
@@ -29,6 +30,13 @@ public abstract class TestBase {
     protected final StockService stockService = new StockService();
     protected final PanierService panierService = new PanierService();
     protected final CommandeService commandeService = new CommandeService();
+    protected final PaiementService paiementService = new PaiementService();
+    protected final LivraisonService livraisonService = new LivraisonService();
+    protected final AvisService avisService = new AvisService();
+    protected final ReleveService releveService = new ReleveService();
+    protected final RechercheService rechercheService = new RechercheService();
+    protected PasserelleSimulee passerelle;
+    protected TransporteurSimule transporteur;
 
     protected Utilisateur admin;
     protected Utilisateur vendeur;
@@ -43,6 +51,9 @@ public abstract class TestBase {
         BaseDeDonnees.fermer();
         recreerSchema();
         Session.fermer();
+        passerelle = new PasserelleSimulee();
+        transporteur = new TransporteurSimule("Transporteur test");
+        Passerelles.utiliser(passerelle, transporteur);
         admin = compteService.creerCompte("Admin", "admin@test.sn", "passer123", null, Role.ADMIN);
         vendeur = compteService.inscrire("Vendeur", "vendeur@test.sn", "passer123", null);
         client = compteService.inscrire("Client", "client@test.sn", "passer123", null);
@@ -74,6 +85,22 @@ public abstract class TestBase {
         Offre o = catalogueService.publierOffre(produit.getId(), prix, stock, 2, EtatOffre.NEUF);
         connecter(client);
         return o;
+    }
+
+    protected Commande commanderEtPayer(Offre o, int quantite) {
+        connecter(client);
+        panierService.ajouter(o.getId(), quantite);
+        Commande cmd = commandeService.validerPanier(adresse.getId());
+        return paiementService.payer(cmd.getId());
+    }
+
+    protected void livrer(long sousCommandeId) {
+        connecter(vendeur);
+        livraisonService.creerExpedition(sousCommandeId);
+        livraisonService.avancerSuivi(sousCommandeId);
+        livraisonService.avancerSuivi(sousCommandeId);
+        livraisonService.avancerSuivi(sousCommandeId);
+        connecter(client);
     }
 
     protected Offre offre(long id) {

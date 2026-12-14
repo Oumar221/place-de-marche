@@ -45,6 +45,16 @@ public class CommandeDaoJdbc implements CommandeDao {
     }
 
     @Override
+    public Commande verrouiller(Connection c, long id) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(SELECT + "WHERE c.id = ? FOR UPDATE")) {
+            ps.setLong(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? lire(rs) : null;
+            }
+        }
+    }
+
+    @Override
     public List<Commande> listerParClient(Connection c, long clientId) throws SQLException {
         List<Commande> liste = new ArrayList<>();
         try (PreparedStatement ps = c.prepareStatement(SELECT + "WHERE c.client_id = ? ORDER BY c.date_creation DESC LIMIT 50")) {

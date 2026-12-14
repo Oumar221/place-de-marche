@@ -80,6 +80,8 @@ CREATE TABLE offre (
     etat ENUM('NEUF','OCCASION') NOT NULL DEFAULT 'NEUF',
     active BOOLEAN NOT NULL DEFAULT TRUE,
     version INT NOT NULL DEFAULT 0,
+    note_moyenne DECIMAL(3,2) NOT NULL DEFAULT 0,
+    nb_avis INT NOT NULL DEFAULT 0,
     date_creation DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (produit_id) REFERENCES produit(id),
     FOREIGN KEY (boutique_id) REFERENCES boutique(id),
@@ -155,8 +157,10 @@ CREATE TABLE paiement (
     transaction_id VARCHAR(100) NOT NULL UNIQUE,
     montant DECIMAL(12,2) NOT NULL,
     statut ENUM('INITIE','REUSSI','ECHOUE','REMBOURSE') NOT NULL DEFAULT 'INITIE',
+    passerelle VARCHAR(30) NOT NULL DEFAULT 'SIMULEE',
     date_paiement DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (commande_id) REFERENCES commande(id)
+    FOREIGN KEY (commande_id) REFERENCES commande(id),
+    INDEX idx_paiement_commande (commande_id)
 ) ENGINE=InnoDB;
 
 CREATE TABLE expedition (

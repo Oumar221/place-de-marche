@@ -8,3 +8,5 @@ target/
 .project
 .classpath
 nbproject/
+etapes.bundle
+COMMENT_POUSSER.txt

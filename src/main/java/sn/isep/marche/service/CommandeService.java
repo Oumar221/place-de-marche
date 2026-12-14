@@ -21,6 +21,8 @@ import sn.isep.marche.dao.MouvementStockDao;
 import sn.isep.marche.dao.MouvementStockDaoJdbc;
 import sn.isep.marche.dao.OffreDao;
 import sn.isep.marche.dao.OffreDaoJdbc;
+import sn.isep.marche.dao.PaiementDao;
+import sn.isep.marche.dao.PaiementDaoJdbc;
 import sn.isep.marche.dao.PanierDao;
 import sn.isep.marche.dao.PanierDaoJdbc;
 import sn.isep.marche.dao.SousCommandeDao;
@@ -34,7 +36,10 @@ import sn.isep.marche.modele.LigneCommande;
 import sn.isep.marche.modele.LignePanier;
 import sn.isep.marche.modele.MouvementStock;
 import sn.isep.marche.modele.Offre;
+import sn.isep.marche.modele.Paiement;
+import sn.isep.marche.modele.PaiementRefuseException;
 import sn.isep.marche.modele.Role;
+import sn.isep.marche.modele.StatutPaiement;
 import sn.isep.marche.modele.StatutCommande;
 import sn.isep.marche.modele.StatutSousCommande;
 import sn.isep.marche.modele.SousCommande;
@@ -53,6 +58,7 @@ public class CommandeService {
     private final AdresseDao adresseDao = new AdresseDaoJdbc();
     private final BoutiqueDao boutiqueDao = new BoutiqueDaoJdbc();
     private final MouvementStockDao mouvementDao = new MouvementStockDaoJdbc();
+    private final PaiementDao paiementDao = new PaiementDaoJdbc();
     private final CommissionService commissionService = new CommissionService();
 
     public Commande validerPanier(long adresseId) {
@@ -185,6 +191,7 @@ public class CommandeService {
     public Commande annuler(long commandeId) {
         Utilisateur u = Session.exiger(Role.CLIENT);
         return Transaction.executer(c -> {
+            commandeDao.verrouiller(c, commandeId);
             Commande cmd = chargerComplete(c, commandeId);
             if (!cmd.getClientId().equals(u.getId())) {
                 throw new ElementIntrouvableException("Commande introuvable");
@@ -205,7 +212,17 @@ public class CommandeService {
         });
     }
 
-    protected StatutCommande rembourser(Connection c, Commande cmd) throws SQLException {
+    StatutCommande rembourser(Connection c, Commande cmd) throws SQLException {
+        PasserellePaiement passerelle = Passerelles.paiement();
+        for (Paiement p : paiementDao.listerParCommande(c, cmd.getId())) {
+            if (p.getStatut() == StatutPaiement.REUSSI) {
+                if (!passerelle.rembourser(p.getTransactionId(), p.getMontant())) {
+                    throw new PaiementRefuseException("Le remboursement a été refusé par la passerelle");
+                }
+                paiementDao.changerStatut(c, p.getId(), StatutPaiement.REMBOURSE);
+                Journal.notification("Remboursement de " + p.getMontant() + " FCFA pour la commande n°" + cmd.getId());
+            }
+        }
         return StatutCommande.REMBOURSEE;
     }
 
@@ -215,6 +232,7 @@ public class CommandeService {
         int nombre = 0;
         for (Long id : ids) {
             boolean expiree = Transaction.executer(c -> {
+                commandeDao.verrouiller(c, id);
                 Commande cmd = chargerComplete(c, id);
                 if (!cmd.estExpiree(maintenant, minutes)) {
                     return false;
@@ -268,7 +286,23 @@ public class CommandeService {
     }
 
     public Adresse adresse(long adresseId) {
+        Session.exiger();
         return Transaction.lire(c -> adresseDao.trouverParId(c, adresseId));
+    }
+
+    public Commande commandePourVendeur(long sousCommandeId) {
+        Utilisateur u = Session.exiger(Role.VENDEUR);
+        return Transaction.lire(c -> {
+            SousCommande sc = sousCommandeDao.trouverParId(c, sousCommandeId);
+            Boutique b = boutiqueDao.trouverParVendeur(c, u.getId());
+            if (sc == null || b == null || !sc.getBoutiqueId().equals(b.getId())) {
+                throw new ElementIntrouvableException("Sous-commande introuvable dans votre boutique");
+            }
+            sc.setLignes(ligneDao.listerParSousCommande(c, sc.getId()));
+            Commande cmd = commandeDao.trouverParId(c, sc.getCommandeId());
+            cmd.setSousCommandes(new ArrayList<>(List.of(sc)));
+            return cmd;
+        });
     }
 
     public BigDecimal totalCommissions(Commande cmd) {

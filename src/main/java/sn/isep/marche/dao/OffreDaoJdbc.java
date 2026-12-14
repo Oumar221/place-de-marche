@@ -16,8 +16,7 @@ import sn.isep.marche.modele.Offre;
 
 public class OffreDaoJdbc implements OffreDao {
 
-    private static final String SELECT = "SELECT o.*, p.nom AS produit_nom, b.nom AS boutique_nom, "
-            + "(SELECT COALESCE(AVG(a.note), 0) FROM avis a WHERE a.offre_id = o.id) AS note_moyenne "
+    private static final String SELECT = "SELECT o.*, p.nom AS produit_nom, b.nom AS boutique_nom "
             + "FROM offre o JOIN produit p ON p.id = o.produit_id JOIN boutique b ON b.id = o.boutique_id ";
 
     @Override
@@ -53,7 +52,7 @@ public class OffreDaoJdbc implements OffreDao {
 
     @Override
     public Offre trouverPourModification(Connection c, long id) throws SQLException {
-        String sql = "SELECT o.*, p.nom AS produit_nom, b.nom AS boutique_nom, 0 AS note_moyenne "
+        String sql = "SELECT o.*, p.nom AS produit_nom, b.nom AS boutique_nom "
                 + "FROM offre o JOIN produit p ON p.id = o.produit_id JOIN boutique b ON b.id = o.boutique_id "
                 + "WHERE o.id = ? FOR UPDATE";
         try (PreparedStatement ps = c.prepareStatement(sql)) {

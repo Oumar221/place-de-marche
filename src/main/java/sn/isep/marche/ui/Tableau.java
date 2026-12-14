@@ -30,6 +30,13 @@ public class Tableau<T> extends AbstractTableModel {
         table.setFillsViewportHeight(true);
     }
 
+    public Tableau<T> largeurs(int... valeurs) {
+        for (int i = 0; i < valeurs.length && i < table.getColumnCount(); i++) {
+            table.getColumnModel().getColumn(i).setPreferredWidth(valeurs[i]);
+        }
+        return this;
+    }
+
     public void remplir(List<T> donnees) {
         this.lignes = new ArrayList<>(donnees);
         fireTableDataChanged();

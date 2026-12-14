@@ -31,6 +31,14 @@ db.utilisateur=root
 db.motdepasse=
 ```
 
+### Paiement
+
+Par défaut le paiement passe par un simulateur (`paiement.passerelle=simulee`).
+Pour utiliser Stripe en mode test : `paiement.passerelle=stripe` et `stripe.cle=sk_test_...`.
+Les appels se font avec `java.net.http.HttpClient` ; aucun paiement réel n'est possible.
+
+Les notifications (e-mails, alertes de stock, suivi) sont écrites dans le fichier `marche.log`.
+
 ## Commandes Maven
 
 ```bash
@@ -52,6 +60,16 @@ Mot de passe pour tous les comptes : `passer123`
 | Client | fatou@marche.sn | boutique Dakar Déco en attente de validation |
 | Client | client@marche.sn | deux adresses |
 | Client | ibrahima@marche.sn | |
+
+## Scénario de démonstration
+
+1. `fatou@marche.sn` : la boutique « Dakar Déco » est en attente.
+2. `admin@marche.sn` : Boutiques → valider « Dakar Déco ».
+3. `fatou@marche.sn` : Ma boutique → Actualiser mon compte → Mes offres → publier une offre.
+4. `client@marche.sn` : Rechercher → ajouter des articles de plusieurs vendeurs → Mon panier → Valider → Mes commandes → Payer → Imprimer la facture.
+5. `moussa@marche.sn` : Sous-commandes → Créer l'expédition → Bon de préparation / Étiquette → Expédier / suivi transporteur (jusqu'à LIVREE).
+6. `client@marche.sn` : Suivi des colis → Donner un avis.
+7. `moussa@marche.sn` : Relevé et commissions → Imprimer le relevé.
 
 ## Structure
 

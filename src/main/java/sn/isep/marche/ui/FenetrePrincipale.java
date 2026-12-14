@@ -74,7 +74,12 @@ public class FenetrePrincipale extends JFrame {
         Utilisateur u = Session.utilisateur();
         Role role = u == null ? null : u.getRole();
 
-        ajouter("catalogue", "Catalogue", EcranCatalogue::new);
+        if (role == Role.VENDEUR) {
+            ajouter("tableau", "Tableau de bord", EcranTableauVendeur::new);
+        } else if (role == Role.ADMIN) {
+            ajouter("tableau", "Tableau de bord", EcranTableauAdmin::new);
+        }
+        ajouter("recherche", "Rechercher", EcranRecherche::new);
         if (role == Role.CLIENT) {
             ajouter("panier", "Mon panier", EcranPanier::new);
             ajouter("commandes", "Mes commandes", EcranCommandes::new);
@@ -85,6 +90,7 @@ public class FenetrePrincipale extends JFrame {
             ajouter("offres", "Mes offres", EcranOffres::new);
             ajouter("stocks", "Stocks", EcranStocks::new);
             ajouter("souscommandes", "Sous-commandes", EcranSousCommandes::new);
+            ajouter("releve", "Relevé et commissions", EcranReleve::new);
         } else if (role == Role.ADMIN) {
             ajouter("boutiques", "Boutiques", EcranAdminBoutiques::new);
             ajouter("categories", "Catégories", EcranCategories::new);
