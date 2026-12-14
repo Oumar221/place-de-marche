@@ -14,7 +14,12 @@ Projet ISEP Diamniadio — Département Informatique.
 
 ```bash
 mysql -u root -p < sql/schema.sql
+mysql -u root -p < sql/data.sql
 ```
+
+Les tests (`mvn test`) créent et vident automatiquement une base séparée `place_de_marche_test`.
+Ils utilisent `src/test/resources/config.properties` (utilisateur `root`, mot de passe vide par défaut).
+On peut passer d'autres identifiants : `mvn test -Ddb.utilisateur=moi -Ddb.motdepasse=secret`.
 
 ## Configuration
 
@@ -34,6 +39,19 @@ mvn test
 mvn package
 mvn exec:java
 ```
+
+## Comptes de test
+
+Mot de passe pour tous les comptes : `passer123`
+
+| Rôle | E-mail | Remarque |
+|---|---|---|
+| Administrateur | admin@marche.sn | |
+| Vendeur | awa@marche.sn | boutique Kaay Mode |
+| Vendeur | moussa@marche.sn | boutique Teranga Tech (taux propre 8 %) |
+| Client | fatou@marche.sn | boutique Dakar Déco en attente de validation |
+| Client | client@marche.sn | deux adresses |
+| Client | ibrahima@marche.sn | |
 
 ## Structure
 

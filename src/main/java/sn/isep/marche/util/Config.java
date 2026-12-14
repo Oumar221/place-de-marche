@@ -15,6 +15,10 @@ public class Config {
     }
 
     public static synchronized String get(String cle) {
+        String systeme = System.getProperty(cle);
+        if (systeme != null) {
+            return systeme;
+        }
         if (props == null) {
             charger();
         }

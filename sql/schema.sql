@@ -1,3 +1,4 @@
+SET NAMES utf8mb4;
 DROP DATABASE IF EXISTS place_de_marche;
 CREATE DATABASE place_de_marche CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE place_de_marche;
